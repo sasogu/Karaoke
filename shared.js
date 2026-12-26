@@ -165,6 +165,18 @@
     };
   }
 
+  // Escribe un texto de la interfaz permitiendo solo <kbd> y <code>, sin interpretar HTML.
+  function setTextWithInlineTags(element, text) {
+    const nodes = String(text).split(/(<(?:kbd|code)>[^<]*<\/(?:kbd|code)>)/).map((part) => {
+      const match = /^<(kbd|code)>([^<]*)<\/\1>$/.exec(part);
+      if (!match) return document.createTextNode(part);
+      const node = document.createElement(match[1]);
+      node.textContent = match[2];
+      return node;
+    });
+    element.replaceChildren(...nodes);
+  }
+
   window.KaraokeShared = {
     formatTime,
     parseParagraphs,
@@ -172,6 +184,7 @@
     inferAudioNameFromUrl,
     escapeCatalogPath,
     resolveAudioUrl,
-    normalizeCatalogSong
+    normalizeCatalogSong,
+    setTextWithInlineTags
   };
 })();

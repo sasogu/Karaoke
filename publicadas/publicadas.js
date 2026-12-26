@@ -247,7 +247,7 @@
       const key = node.getAttribute("data-i18n");
       if (!key) return;
       if (key === "page_subtitle") {
-        node.innerHTML = t(key);
+        shared.setTextWithInlineTags(node, t(key));
       } else {
         node.textContent = t(key);
       }
@@ -543,7 +543,7 @@
     const currentText = song.paragraphs[currentIdx] || "";
     const nextText = song.paragraphs[currentIdx + 1] || "";
 
-    refs.fullscreenParagraph.innerHTML = "";
+    clearElement(refs.fullscreenParagraph);
 
     const current = document.createElement("div");
     current.className = "fullscreen-current";

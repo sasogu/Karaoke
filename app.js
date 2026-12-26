@@ -666,7 +666,7 @@
     document.querySelectorAll("[data-i18n-html]").forEach((element) => {
       const key = element.getAttribute("data-i18n-html");
       if (!key) return;
-      element.innerHTML = t(key);
+      shared.setTextWithInlineTags(element, t(key));
     });
 
     document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
@@ -1925,7 +1925,7 @@
     const currentText = state.paragraphs[currentIdx] || "";
     const nextText = state.paragraphs[currentIdx + 1] || "";
 
-    refs.fullscreenParagraph.innerHTML = "";
+    clearElement(refs.fullscreenParagraph);
 
     const current = document.createElement("div");
     current.className = "fullscreen-current";
