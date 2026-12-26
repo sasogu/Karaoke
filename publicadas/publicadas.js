@@ -825,4 +825,9 @@
 
   attachEvents();
   loadCatalog();
+
+  // Mismo service worker que la app principal, para que esta vista también abra sin conexión.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
+  }
 })();

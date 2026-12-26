@@ -3,6 +3,8 @@ const CACHE_PREFIX = "karaoke-pwa";
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${APP_CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${APP_CACHE_VERSION}`;
 
+const CATALOG_URL = new URL("./catalog/canciones.json", self.location.href).href;
+
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -22,8 +24,10 @@ const APP_SHELL = [
 ];
 
 self.addEventListener("install", (event) => {
+  // "reload" evita guardar copias antiguas de la caché HTTP del navegador.
+  const requests = APP_SHELL.map((url) => new Request(url, { cache: "reload" }));
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.open(STATIC_CACHE).then((cache) => cache.addAll(requests)).then(() => self.skipWaiting())
   );
 });
 
@@ -59,7 +63,13 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(networkFirst(request, getNavigationFallback(url)));
+    event.respondWith(navigate(request, url));
+    return;
+  }
+
+  // El catálogo cambia al publicar canciones: con conexión, siempre el más reciente.
+  if (url.href === CATALOG_URL) {
+    event.respondWith(networkFirst(request));
     return;
   }
 
@@ -77,23 +87,58 @@ async function cleanupOldCaches() {
   );
 }
 
-async function networkFirst(request, fallbackUrl) {
-  const runtime = await caches.open(RUNTIME_CACHE);
-
+async function networkFirst(request) {
   try {
     const response = await fetch(request);
     if (isCacheableResponse(response)) {
+      const runtime = await caches.open(RUNTIME_CACHE);
       runtime.put(request, response.clone());
     }
     return response;
   } catch {
-    return (await runtime.match(request)) || (await caches.match(fallbackUrl));
+    return (await matchCached(request)) || Response.error();
   }
+}
+
+// Sin conexión solo se sirven las dos vistas de la app; cualquier otra dirección
+// muestra el error normal del navegador en lugar de una página que no le corresponde.
+async function navigate(request, url) {
+  const page = getAppPage(url);
+
+  try {
+    const response = await fetch(request);
+    if (page && isCacheableResponse(response)) {
+      // Clave sin parámetros: los enlaces ?song=... comparten la misma copia.
+      const runtime = await caches.open(RUNTIME_CACHE);
+      runtime.put(page, response.clone());
+    }
+    return response;
+  } catch {
+    if (url.pathname === new URL("./publicadas", self.location.href).pathname) {
+      return Response.redirect(new URL(`./publicadas/${url.search}`, self.location.href).href);
+    }
+    return (page && (await matchCached(page))) || Response.error();
+  }
+}
+
+function getAppPage(url) {
+  const root = new URL("./", self.location.href).pathname;
+  if (url.pathname === root || url.pathname === `${root}index.html`) return "./index.html";
+  if (url.pathname === `${root}publicadas/` || url.pathname === `${root}publicadas/index.html`) {
+    return "./publicadas/index.html";
+  }
+  return null;
+}
+
+async function matchCached(request) {
+  const runtime = await caches.open(RUNTIME_CACHE);
+  const precache = await caches.open(STATIC_CACHE);
+  return (await runtime.match(request)) || (await precache.match(request));
 }
 
 async function staleWhileRevalidate(request) {
   const runtime = await caches.open(RUNTIME_CACHE);
-  const cached = await runtime.match(request);
+  const cached = await matchCached(request);
 
   const networkPromise = fetch(request)
     .then((response) => {
@@ -113,10 +158,6 @@ async function staleWhileRevalidate(request) {
   if (networkResponse) return networkResponse;
 
   return fetch(request);
-}
-
-function getNavigationFallback(url) {
-  return url.pathname.includes("/publicadas/") ? "./publicadas/index.html" : "./index.html";
 }
 
 function isCacheableResponse(response) {
