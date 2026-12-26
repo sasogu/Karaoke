@@ -269,7 +269,7 @@
 
   function updateShareButtonState() {
     if (!refs.shareBtn) return;
-    refs.shareBtn.disabled = !Boolean(state.currentSong?.id);
+    refs.shareBtn.disabled = !state.currentSong?.id;
   }
 
   const formatTime = shared.formatTime;

@@ -1008,6 +1008,7 @@
 
   function sanitizeFileName(name) {
     const base = String(name || "audio-importado")
+      // eslint-disable-next-line no-control-regex -- se eliminan a propósito los caracteres de control
       .replace(/[\\/:*?"<>|\u0000-\u001F]/g, "-")
       .replace(/\s+/g, " ")
       .trim();
