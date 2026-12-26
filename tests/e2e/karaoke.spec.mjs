@@ -112,3 +112,15 @@ test("la calibración con la barra espaciadora marca el tiempo de cada párrafo"
   expect(second - first).toBeGreaterThan(0.5);
   await expect.poll(() => activeParagraph(page, VIEWS.app)).toEqual([1]);
 });
+
+test("ninguna vista pide recursos a otros dominios", async ({ page }) => {
+  const external = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith("http") && url.hostname !== "localhost") external.push(url.href);
+  });
+  await openView(page, VIEWS.app);
+  expect(await page.evaluate(() => typeof window.JSZip)).toBe("function");
+  await openView(page, VIEWS.publicadas);
+  expect(external).toEqual([]);
+});

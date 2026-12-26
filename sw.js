@@ -14,6 +14,7 @@ const APP_SHELL = [
   "./shared.js",
   "./app-storage.js",
   "./app.js",
+  "./vendor/jszip-3.10.1.min.js",
   "./manifest.webmanifest",
   "./catalog/canciones.json",
   "./icons/icon-192.svg",
