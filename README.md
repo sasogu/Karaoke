@@ -11,6 +11,7 @@ Archivos
 - `app.js`
 - `manifest.webmanifest`
 - `sw.js`
+- `vendor/` (JSZip y su licencia)
 - `icons/icon-192.svg`
 - `icons/icon-512.svg`
 - `LICENSE` (MIT)
@@ -22,14 +23,16 @@ Este proyecto se distribuye bajo licencia **MIT**. Revisa el archivo `LICENSE`.
 
 ## Local Usage
 
-1. Sirve la carpeta con HTTP local (por ejemplo `python -m http.server 8080`).
+1. Sirve la carpeta con HTTP local: `npm run dev` (no necesita instalar dependencias).
 2. Abre `http://localhost:8080` en un navegador moderno.
 3. (Opcional) Instala la app como PWA desde el navegador.
 4. (Opcional) Ejecuta `npm run check` para validación básica del proyecto.
 
+`python -m http.server` también sirve la app, pero no admite peticiones `Range` y puede fallar al saltar a un punto del audio.
+
 > Nota: el service worker no funciona en `file://`; para PWA necesitas `http://localhost` o HTTPS.
 >
-> La UI principal ya no depende de Bootstrap remoto, así que el modo offline visual es más consistente. La exportación/importación ZIP sigue dependiendo de `JSZip` cargado por CDN.
+> La app no carga nada de otros dominios: no usa Bootstrap y `JSZip` se sirve desde `vendor/`. Tras una primera visita con conexión, la app principal y `/publicadas/` se abren sin conexión. Los audios publicados no se guardan en caché y necesitan conexión.
 
 ## PWA (Versions and Cache Cleaning)
 
@@ -177,11 +180,21 @@ Validación recomendada antes de publicar:
 npm run validate:catalog
 ```
 
-Comprobación rápida de todo el proyecto:
+Comprobación rápida del proyecto (sintaxis, pruebas unitarias, `sync/` y catálogo), sin instalar nada:
 
 ```bash
 npm run check
 ```
+
+Comprobación completa, recomendada si cambias código (Node.js 20.19 o posterior):
+
+```bash
+npm install
+npx playwright install chromium
+npm run verify
+```
+
+`npm run verify` ejecuta `check`, `lint` (ESLint) y `test:e2e` (Playwright: reproducción, letra sincronizada, calibración, ZIP y modo sin conexión). Estas dependencias son solo de desarrollo: el despliegue sigue siendo estático y sin compilación.
 
 ### GitHub Actions (autogeneración en cada push)
 

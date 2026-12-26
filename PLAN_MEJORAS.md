@@ -54,6 +54,8 @@ Crear una base de trabajo segura para poder refactorizar sin perder control.
 
 ## Fase 1. Endurecimiento técnico
 
+> Estado: completada en diciembre de 2026.
+
 ### Objetivo
 
 Reducir riesgos de seguridad y fallos funcionales antes de tocar la arquitectura.
@@ -88,6 +90,8 @@ Reducir riesgos de seguridad y fallos funcionales antes de tocar la arquitectura
 ---
 
 ## Fase 2. Tooling y validación
+
+> Estado: completada en diciembre de 2026 (sin Prettier, que era opcional). Comando único: `npm run verify`.
 
 ### Objetivo
 
