@@ -1467,8 +1467,10 @@
     const candidate = String(rawUrl || "").trim();
     if (!candidate) return "";
     try {
-      const catalogAbsolute = new URL(catalogUrl, window.location.href);
-      return new URL(candidate, catalogAbsolute).href;
+      // El catálogo guarda las rutas desde la raíz del proyecto ("audio/tema.mp3").
+      const isExplicitlyRelative = candidate.startsWith("./") || candidate.startsWith("../");
+      const base = isExplicitlyRelative ? new URL(catalogUrl, window.location.href) : new URL("./", window.location.href);
+      return new URL(candidate, base).href;
     } catch {
       return candidate;
     }
