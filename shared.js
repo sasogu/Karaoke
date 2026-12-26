@@ -100,9 +100,17 @@
     }
   }
 
+  // Las rutas del catálogo son nombres de archivo sin codificar: un "#" forma
+  // parte del nombre y no debe interpretarse como fragmento de la URL.
+  function escapeCatalogPath(path) {
+    const raw = String(path || "").trim();
+    if (/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(raw) || raw.startsWith("//")) return raw;
+    return raw.replaceAll("#", "%23");
+  }
+
   function resolveAudioUrl(url, options = {}) {
     const { baseUrl = window.location.href } = options;
-    const raw = String(url || "").trim();
+    const raw = escapeCatalogPath(url);
     if (!raw) return "";
 
     if (/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(raw) || raw.startsWith("//")) return raw;
@@ -162,6 +170,7 @@
     parseParagraphs,
     getNormalizedParagraphs,
     inferAudioNameFromUrl,
+    escapeCatalogPath,
     resolveAudioUrl,
     normalizeCatalogSong
   };

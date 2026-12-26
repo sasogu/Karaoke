@@ -1464,7 +1464,7 @@
   }
 
   function resolveUrlFromCatalog(rawUrl, catalogUrl) {
-    const candidate = String(rawUrl || "").trim();
+    const candidate = shared.escapeCatalogPath(rawUrl);
     if (!candidate) return "";
     try {
       // El catálogo guarda las rutas desde la raíz del proyecto ("audio/tema.mp3").
